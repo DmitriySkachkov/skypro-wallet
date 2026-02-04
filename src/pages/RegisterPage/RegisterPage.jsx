@@ -13,6 +13,7 @@ const RegisterPage = () => {
     password: ''
   });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -22,9 +23,14 @@ const RegisterPage = () => {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = register(formData.name, formData.email, formData.password);
+    setLoading(true);
+    setError('');
+    
+    const result = await register(formData.name, formData.email, formData.password);
+    
+    setLoading(false);
     
     if (result.success) {
       navigate('/login');
@@ -35,7 +41,6 @@ const RegisterPage = () => {
 
   return (
     <div className="auth-page">
-      {/* Минимальная шапка - только логотип */}
       <div className="auth-header">
         <div className="logo-auth">
           <img src="/icons/graphic.png" alt="Skypro.Wallet" className="logo-icon-auth" />
@@ -53,9 +58,10 @@ const RegisterPage = () => {
             <Input
               type="text"
               name="name"
-              placeholder="Ева Иван"
+              placeholder="Имя"
               value={formData.name}
               onChange={handleChange}
+              required
             />
             
             <Input
@@ -64,6 +70,7 @@ const RegisterPage = () => {
               placeholder="Эл. почта"
               value={formData.email}
               onChange={handleChange}
+              required
             />
             
             <Input
@@ -72,9 +79,12 @@ const RegisterPage = () => {
               placeholder="Пароль"
               value={formData.password}
               onChange={handleChange}
+              required
             />
             
-            <Button type="submit">Зарегистрироваться</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Регистрация...' : 'Зарегистрироваться'}
+            </Button>
           </form>
           
           <div className="auth-footer">

@@ -12,6 +12,7 @@ const LoginPage = () => {
     password: ''
   });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -21,9 +22,14 @@ const LoginPage = () => {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = login(formData.email, formData.password);
+    setLoading(true);
+    setError('');
+    
+    const result = await login(formData.email, formData.password);
+    
+    setLoading(false);
     
     if (result.success) {
       navigate('/expenses');
@@ -34,7 +40,6 @@ const LoginPage = () => {
 
   return (
     <div className="auth-page">
-      {/* Минимальная шапка - только логотип */}
       <div className="auth-header">
         <div className="logo-auth">
           <img src="/icons/graphic.png" alt="Skypro.Wallet" className="logo-icon-auth" />
@@ -50,11 +55,12 @@ const LoginPage = () => {
           
           <form onSubmit={handleSubmit}>
             <Input
-              type="text"
+              type="email"
               name="email"
               placeholder="Эл. почта"
               value={formData.email}
               onChange={handleChange}
+              required
             />
             
             <Input
@@ -63,9 +69,12 @@ const LoginPage = () => {
               placeholder="Пароль"
               value={formData.password}
               onChange={handleChange}
+              required
             />
             
-            <Button type="submit">Войти</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Вход...' : 'Войти'}
+            </Button>
           </form>
           
           <div className="auth-footer">

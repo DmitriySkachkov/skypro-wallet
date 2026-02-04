@@ -1,20 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './Calendar.css';
 
 const Calendar = ({ onDateRangeSelect }) => {
-  // Используем текущую дату вместо фиксированной
-  const [currentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
 
-  // При монтировании компонента устанавливаем текущий день как начальную дату
-  useEffect(() => {
+  const initializeDate = useCallback(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     setStartDate(today);
     setEndDate(today);
     onDateRangeSelect(today, today);
-  }, []);
+  }, [onDateRangeSelect]);
+
+  useEffect(() => {
+    initializeDate();
+  }, [initializeDate]);
 
   const monthNames = [
     'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -113,6 +115,14 @@ const Calendar = ({ onDateRangeSelect }) => {
     return current >= start && current <= end;
   };
 
+  const goToPreviousMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  };
+
+  const goToNextMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
+
   const renderMonth = (monthOffset) => {
     const date = new Date(currentDate.getFullYear(), currentDate.getMonth() + monthOffset);
     const days = getDaysInMonth(date);
@@ -159,6 +169,14 @@ const Calendar = ({ onDateRangeSelect }) => {
           </p>
         )}
       </div>
+
+      <div className="calendar-navigation">
+        <button className="nav-btn" onClick={goToPreviousMonth}>←</button>
+        <span className="current-month">
+          {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+        </span>
+        <button className="nav-btn" onClick={goToNextMonth}>→</button>
+      </div>
       
       <div className="weekdays">
         {weekDays.map((day) => (
@@ -169,7 +187,6 @@ const Calendar = ({ onDateRangeSelect }) => {
       <div className="calendar-months">
         {renderMonth(0)}
         {renderMonth(1)}
-        {renderMonth(2)}
       </div>
     </div>
   );

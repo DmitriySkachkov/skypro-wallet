@@ -7,26 +7,31 @@ import './ExpensesPage.css';
 
 const ExpensesPage = () => {
   const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Загрузка расходов при монтировании компонента
   useEffect(() => {
-    const loadExpenses = async () => {
-      const data = await getExpenses();
-      setExpenses(data);
-    };
     loadExpenses();
   }, []);
 
+  const loadExpenses = async () => {
+    setLoading(true);
+    const data = await getExpenses();
+    setExpenses(data);
+    setLoading(false);
+  };
+
   const handleAddExpense = async (newExpense) => {
-    await addExpense(newExpense);
-    const updatedExpenses = await getExpenses();
-    setExpenses(updatedExpenses);
+    const added = await addExpense(newExpense);
+    if (added) {
+      await loadExpenses();
+    }
   };
 
   const handleDelete = async (id) => {
-    await deleteExpense(id);
-    const updatedExpenses = await getExpenses();
-    setExpenses(updatedExpenses);
+    const success = await deleteExpense(id);
+    if (success) {
+      await loadExpenses();
+    }
   };
 
   return (
@@ -34,10 +39,14 @@ const ExpensesPage = () => {
       <Header />
       <div className="page-container">
         <h1 className="page-title">Мои расходы</h1>
-        <div className="expenses-grid">
-          <ExpenseTable expenses={expenses} onDelete={handleDelete} />
-          <ExpenseForm onAddExpense={handleAddExpense} />
-        </div>
+        {loading ? (
+          <div className="loading">Загрузка...</div>
+        ) : (
+          <div className="expenses-grid">
+            <ExpenseTable expenses={expenses} onDelete={handleDelete} />
+            <ExpenseForm onAddExpense={handleAddExpense} />
+          </div>
+        )}
       </div>
     </div>
   );

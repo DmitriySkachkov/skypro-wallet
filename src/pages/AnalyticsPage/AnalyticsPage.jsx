@@ -6,21 +6,24 @@ import { getExpenses } from '../../services/expenses';
 import './AnalyticsPage.css';
 
 const AnalyticsPage = () => {
-  // Используем текущую дату вместо фиксированной
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [expenses, setExpenses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadExpenses = async () => {
-      const data = await getExpenses();
-      setExpenses(data);
-    };
     loadExpenses();
   }, []);
+
+  const loadExpenses = async () => {
+    setLoading(true);
+    const data = await getExpenses();
+    setExpenses(data);
+    setLoading(false);
+  };
 
   const handleDateRangeSelect = (start, end) => {
     setStartDate(start);
@@ -95,10 +98,14 @@ const AnalyticsPage = () => {
       <Header />
       <div className="page-container">
         <h1 className="page-title">Анализ расходов</h1>
-        <div className="analytics-grid">
-          <Calendar onDateRangeSelect={handleDateRangeSelect} />
-          <Chart data={chartData} dateRange={dateRange} />
-        </div>
+        {loading ? (
+          <div className="loading">Загрузка...</div>
+        ) : (
+          <div className="analytics-grid">
+            <Calendar onDateRangeSelect={handleDateRangeSelect} />
+            <Chart data={chartData} dateRange={dateRange} />
+          </div>
+        )}
       </div>
     </div>
   );
