@@ -1,84 +1,85 @@
-import { API_URL, API_ENDPOINTS } from '../config/api';
+import axios from "axios";
 
-export const register = async (name, email, password) => {
+const API_URL = "https://wedev-api.sky.pro/api/user";
+
+export async function signIn(userData) {
   try {
-    const response = await fetch(`${API_URL}${API_ENDPOINTS.REGISTER}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await axios.post(
+      `${API_URL}/login`,
+      {
+        login: userData.login || userData.email,
+        password: userData.password,
       },
-      body: JSON.stringify({ name, email, password })
-    });
+      {
+        headers: {
+          "Content-Type": "",
+        },
+      },
+    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return { 
-        success: false, 
-        message: data.message || 'Ошибка регистрации' 
+    if (response.data.token) {
+      return {
+        user: response.data.user,
+        token: response.data.token,
       };
+    } else if (response.data.user?.token) {
+      return {
+        user: response.data.user,
+        token: response.data.user.token,
+      };
+    } else {
+      throw new Error("Токен не получен от сервера");
     }
-
-    return { success: true };
   } catch (error) {
-    return { 
-      success: false, 
-      message: 'Ошибка соединения с сервером' 
-    };
-  }
-};
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      error.message ||
+      "Неверный логин или пароль";
 
-export const login = async (email, password) => {
+    throw new Error(errorMessage);
+  }
+}
+
+export async function signUp(userData) {
   try {
-    const response = await fetch(`${API_URL}${API_ENDPOINTS.LOGIN}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await axios.post(
+      API_URL,
+      {
+        name: userData.name,
+        login: userData.email,
+        password: userData.password,
       },
-      body: JSON.stringify({ email, password })
-    });
+      {
+        headers: {
+          "Content-Type": "",
+        },
+      },
+    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      return { 
-        success: false, 
-        message: data.message || 'Неверный email или пароль' 
+    if (response.data.token) {
+      return {
+        user: response.data.user,
+        token: response.data.token,
       };
+    } else if (response.data.user?.token) {
+      return {
+        user: response.data.user,
+        token: response.data.user.token,
+      };
+    } else if (response.data.user) {
+      return {
+        user: response.data.user,
+        token: `temp_token_${Date.now()}_${response.data.user.id || "new_user"}`,
+      };
+    } else {
+      throw new Error("Некорректный ответ от сервера");
     }
-
-    if (data.token) {
-      localStorage.setItem('authToken', data.token);
-      localStorage.setItem('currentUser', JSON.stringify({
-        email: email,
-        name: data.name || email
-      }));
-      return { success: true };
-    }
-
-    return { success: false, message: 'Ошибка авторизации' };
   } catch (error) {
-    return { 
-      success: false, 
-      message: 'Ошибка соединения с сервером' 
-    };
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Ошибка при регистрации";
+    throw new Error(errorMessage);
   }
-};
-
-export const logout = () => {
-  localStorage.removeItem('authToken');
-  localStorage.removeItem('currentUser');
-};
-
-export const isAuthenticated = () => {
-  return localStorage.getItem('authToken') !== null;
-};
-
-export const getCurrentUser = () => {
-  const user = localStorage.getItem('currentUser');
-  return user ? JSON.parse(user) : null;
-};
-
-export const getAuthToken = () => {
-  return localStorage.getItem('authToken');
-};
+} 
