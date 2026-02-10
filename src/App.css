@@ -1,4 +1,293 @@
-.App {
+#root {
   min-height: 100vh;
-  background-color: #FFFFFF;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Montserrat", sans-serif;
+}
+
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
+a,
+a:visited {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button,
+._btn {
+  cursor: pointer;
+  outline: none;
+}
+
+ul li {
+  list-style: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  font-family: "Montserrat", sans-serif;
+  color: #000000;
+  background-color: #f5f5f7;
+}
+
+.app {
+  min-height: 100vh;
+  background-color: #f5f5f7;
+}
+
+/* Страницы авторизации */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f5f5f7;
+}
+
+/* Основные страницы */
+.page {
+  padding-top: 64px; /* Для компенсации фиксированного Header */
+  min-height: calc(100vh - 64px);
+  background-color: #f5f5f7;
+}
+
+.expenses-table thead {
+  background-color: #f5f5f7;
+}
+
+.expenses-table th {
+  padding: 20px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 16px;
+  color: #000000;
+  border-bottom: 1px solid #e5e5e7;
+}
+
+.expenses-table td {
+  padding: 20px 16px;
+  text-align: left;
+  font-weight: 400;
+  font-size: 16px;
+  color: #000000;
+  border-bottom: 1px solid #e5e5e7;
+  background-color: #ffffff;
+}
+
+.expenses-table tbody tr:hover {
+  background-color: #f9f9fa;
+}
+
+.expenses-table th:last-child,
+.expenses-table td:last-child {
+  text-align: center;
+  width: 80px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  color: #000000;
+  margin-bottom: 12px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #e5e5e7;
+  border-radius: 6px;
+  font-size: 16px;
+  color: #000000;
+  transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #7334ea;
+}
+
+.form-group input::placeholder {
+  color: #999999;
+  font-weight: 400;
+}
+
+/* ==================== АДАПТИВНАЯ ВЕРСТКА ==================== */
+
+/* Планшеты и небольшие экраны */
+@media (max-width: 1024px) {
+  .SMainContainer,
+  .SAnalysisContainer {
+    padding: 64px 20px 20px !important;
+  }
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+  /* Общие стили */
+  html,
+  body {
+    font-size: 14px;
+    background-color: #ffffff;
+  }
+
+  .app {
+    background-color: #ffffff; /* Белый фон для мобильной версии */
+  }
+
+  /* Хедер */
+  .SHeader {
+    padding: 0 16px !important;
+    height: 56px !important;
+  }
+
+  .SHeaderContent {
+    justify-content: center !important;
+  }
+
+  .SHeaderNav {
+    position: static !important;
+    transform: none !important;
+    gap: 20px !important;
+    margin: 0 16px !important;
+  }
+
+  .SLogoImg {
+    height: 24px !important;
+  }
+
+  .SLogoutBtn {
+    padding: 6px 16px !important;
+    font-size: 12px !important;
+  }
+
+  /* Основной контент */
+  .page {
+    padding-top: 56px !important;
+    min-height: calc(100vh - 56px);
+    background-color: #ffffff;
+  }
+
+  .SMainContainer,
+  .SAnalysisContainer {
+    padding: 16px !important;
+  }
+
+  .SPageTitle,
+  .SAnalysisTitle {
+    font-size: 24px !important;
+    margin-bottom: 20px !important;
+  }
+
+  /* Формы авторизации */
+  .auth-page {
+    background-color: #ffffff; /* Белый фон для мобильной версии */
+  }
+
+  .SFormWrapper {
+    padding: 16px !important;
+  }
+
+  .SFormContainer {
+    width: 100% !important;
+    max-width: 400px !important;
+    height: auto !important;
+    min-height: 350px !important;
+  }
+
+  .SFormContent {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+
+/* Маленькие мобильные устройства */
+@media (max-width: 480px) {
+  .SFormContainer {
+    border-radius: 20px !important;
+    padding: 20px !important;
+  }
+
+  .SFormTitle {
+    font-size: 20px !important;
+  }
+}
+
+/* Адаптивные кнопки */
+button {
+  min-height: 18px;
+}
+
+@media (max-width: 768px) {
+  /* Кнопки в формах */
+  .SSubmitBtn,
+  .BaseButton {
+    height: 42px !important;
+    min-height: 42px !important;
+    font-size: 12px !important;
+  }
+
+  /* Кнопки действий */
+  .SDeleteBtn {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+  }
+
+  /* Кнопки категорий */
+  .SCategoryBtn {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 8px 12px !important;
+  }
+}
+
+/* Для очень маленьких экранов */
+@media (max-width: 360px) {
+  .BaseButton,
+  .SSubmitBtn {
+    font-size: 11px !important;
+  }
+}
+
+/* Для страницы авторизации */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f5f5f7;
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    min-height: 100vh;
+    padding-top: 56px; /* Высота header */
+    box-sizing: border-box;
+  }
+}
+
+/* Для страниц с Header */
+.page {
+  padding-top: 64px;
+  min-height: calc(100vh - 64px);
+  background-color: #f5f5f7;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding-top: 56px; /* Только высота Header */
+    min-height: calc(100vh - 56px);
+    background-color: #ffffff;
+  }
 }

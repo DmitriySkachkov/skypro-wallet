@@ -1,44 +1,85 @@
-export const register = (name, email, password) => {
-  const users = JSON.parse(localStorage.getItem('users') || '[]');
-  
-  if (users.find(u => u.email === email)) {
-    return { success: false, message: 'Пользователь уже существует' };
+import axios from "axios";
+
+const API_URL = "https://wedev-api.sky.pro/api/user";
+
+export async function signIn(userData) {
+  try {
+    const response = await axios.post(
+      `${API_URL}/login`,
+      {
+        login: userData.login || userData.email,
+        password: userData.password,
+      },
+      {
+        headers: {
+          "Content-Type": "",
+        },
+      },
+    );
+
+    if (response.data.token) {
+      return {
+        user: response.data.user,
+        token: response.data.token,
+      };
+    } else if (response.data.user?.token) {
+      return {
+        user: response.data.user,
+        token: response.data.user.token,
+      };
+    } else {
+      throw new Error("Токен не получен от сервера");
+    }
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      error.message ||
+      "Неверный логин или пароль";
+
+    throw new Error(errorMessage);
   }
-  
-  const newUser = {
-    id: Date.now(),
-    name,
-    email,
-    password
-  };
-  
-  users.push(newUser);
-  localStorage.setItem('users', JSON.stringify(users));
-  
-  return { success: true };
-};
+}
 
-export const login = (email, password) => {
-  const users = JSON.parse(localStorage.getItem('users') || '[]');
-  const user = users.find(u => u.email === email && u.password === password);
-  
-  if (user) {
-    localStorage.setItem('currentUser', JSON.stringify(user));
-    return { success: true };
+export async function signUp(userData) {
+  try {
+    const response = await axios.post(
+      API_URL,
+      {
+        name: userData.name,
+        login: userData.email,
+        password: userData.password,
+      },
+      {
+        headers: {
+          "Content-Type": "",
+        },
+      },
+    );
+
+    if (response.data.token) {
+      return {
+        user: response.data.user,
+        token: response.data.token,
+      };
+    } else if (response.data.user?.token) {
+      return {
+        user: response.data.user,
+        token: response.data.user.token,
+      };
+    } else if (response.data.user) {
+      return {
+        user: response.data.user,
+        token: `temp_token_${Date.now()}_${response.data.user.id || "new_user"}`,
+      };
+    } else {
+      throw new Error("Некорректный ответ от сервера");
+    }
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Ошибка при регистрации";
+    throw new Error(errorMessage);
   }
-  
-  return { success: false, message: 'Неверный email или пароль' };
-};
-
-export const logout = () => {
-  localStorage.removeItem('currentUser');
-};
-
-export const isAuthenticated = () => {
-  return localStorage.getItem('currentUser') !== null;
-};
-
-export const getCurrentUser = () => {
-  const user = localStorage.getItem('currentUser');
-  return user ? JSON.parse(user) : null;
-};
+} 
